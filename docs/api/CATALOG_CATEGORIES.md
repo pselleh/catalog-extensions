@@ -27,7 +27,7 @@ Example:
 }
 ```
 
-Only active category keys from the controlled taxonomy are valid. Unknown, inactive, empty, or duplicate category values must be rejected during import validation.
+Only active category keys from the controlled taxonomy are valid. Payload validation rejects unknown, empty, or duplicate keys; the actual import also requires active database category records.
 
 ## Controlled taxonomy
 
@@ -43,6 +43,7 @@ Only active category keys from the controlled taxonomy are valid. Unknown, inact
 | 80 | `sector-specific-enterprise-risk-management` | Sector-Specific Enterprise Risk Management |
 | 90 | `strategic-environmental-and-threat-analysis` | Strategic, Environmental and Threat Analysis |
 | 100 | `quality-and-integrated-management-systems` | Quality and Integrated Management Systems |
+| 110 | `workforce-development` | Workforce Development |
 
 ## Wagtail filtering
 
@@ -104,3 +105,30 @@ Access policies determine who may discover or enroll in a product.
 Promotion campaigns determine what capacity, date window, or discount applies to an eligible enrollment.
 
 These concerns remain independent. Public and restricted products may use any approved catalog category without changing their access rules.
+
+## Workforce Development and Proficiency Bench
+
+Use the following catalog metadata for workforce-development products:
+
+```json
+{
+  "primary_catalog_category": "workforce-development",
+  "catalog_categories": ["workforce-development"]
+}
+```
+
+The additive migration `0010_seed_workforce_development` creates or activates the category. Apply it before importing catalog records. A rollback does not delete the category or its existing product relationships.
+
+For the grant-funded Proficiency Bench certificate program, use CBA as the organization and owning organization. Individual courses are not independently purchasable: `standalone_enrollment_allowed=false`, `price=null`, and `currency="USD"`. Program funding and admission are handled separately. Use https://veteranaccelerator.com/ for public program information and participation; do not direct learners to an unverified standalone checkout or waitlist path. Null is not a zero-price or free-enrollment offer.
+
+The 47 taught-course descriptions can use public catalog visibility and public discovery scope while standalone enrollment remains disabled. The six restricted program components use hidden visibility and program-only scope. A public catalog descriptor does not authorize actual LMS enrollment: verify that CBA program entitlement is required for every course, including direct LMS enrollment and course access, and verify that the Wagtail CTA only directs learners to the program. Do not set publication readiness until these checks pass.
+
+Proposed subordinate categories for a future hierarchy (not valid import keys yet):
+
+- Workplace Professionalism (`workplace-professionalism`)
+- Professional Skills (`professional-skills`)
+- Teamwork and Collaboration (`teamwork-and-collaboration`)
+- Digital Literacy (`digital-literacy`)
+- Responsible Use of AI (`responsible-use-of-ai`)
+
+The present category model is flat. Adding a hierarchy requires a separate model/migration, API and Wagtail filtering changes, and corresponding validation tests. Until implemented and deployed, use only the parent category key.
