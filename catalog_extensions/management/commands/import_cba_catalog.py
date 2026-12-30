@@ -60,6 +60,19 @@ VALID_CATALOG_CATEGORIES = {
     "strategic-environmental-and-threat-analysis",
     "quality-and-integrated-management-systems",
     "workforce-development",
+    "workplace-professionalism",
+    "professional-skills",
+    "teamwork-and-collaboration",
+    "digital-literacy",
+    "responsible-use-of-ai",
+}
+
+WORKFORCE_SUBCATEGORIES = {
+    "workplace-professionalism",
+    "professional-skills",
+    "teamwork-and-collaboration",
+    "digital-literacy",
+    "responsible-use-of-ai",
 }
 
 
@@ -361,6 +374,20 @@ class Command(BaseCommand):
                 errors.append(
                     f"{prefix}.primary_catalog_category "
                     "must also occur in catalog_categories."
+                )
+
+            # Subordinate keys must be accompanied by their root so that
+            # existing catalog_category filters preserve parent roll-up.
+            selected_children = set(string_categories) & WORKFORCE_SUBCATEGORIES
+            if selected_children and "workforce-development" not in string_categories:
+                errors.append(
+                    f"{prefix}.catalog_categories must include workforce-development "
+                    "when a Workforce Development subordinate category is assigned."
+                )
+            if isinstance(primary_category, str) and primary_category in WORKFORCE_SUBCATEGORIES:
+                errors.append(
+                    f"{prefix}.primary_catalog_category must be a root category; "
+                    "use workforce-development for Workforce Development records."
                 )
 
             unknown_categories = sorted(
