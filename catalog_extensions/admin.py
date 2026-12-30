@@ -17,15 +17,17 @@ class CatalogCategoryAdmin(admin.ModelAdmin):
     list_display = (
         "key",
         "name",
+        "parent",
         "display_order",
         "is_active",
         "modified",
     )
-    list_filter = ("is_active",)
+    list_filter = ("is_active", "parent")
     search_fields = (
         "key",
         "name",
         "description",
+        "parent__name",
     )
     ordering = (
         "display_order",
