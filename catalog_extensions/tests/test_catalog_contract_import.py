@@ -81,3 +81,50 @@ class CatalogContractImportTests(SimpleTestCase):
         currency.objects.get.assert_not_called()
         seat_type.objects.get_or_create.assert_not_called()
         seat.objects.update_or_create.assert_not_called()
+
+    def test_workforce_development_public_catalog_without_standalone_enrollment(self):
+        record = {
+            "course_key": "course-v1:CBA+PVW101M01C01+2027",
+            "organization": "CBA",
+            "owning_organization": "CBA",
+            "listing_organizations": ["CBA"],
+            "catalog_status": "draft",
+            "catalog_visibility": "public",
+            "access_scope": "public",
+            "access_policy_key": "",
+            "primary_catalog_category": "workforce-development",
+            "catalog_categories": ["workforce-development"],
+            "standalone_enrollment_allowed": False,
+            "duration_minutes": 75,
+            "price": None,
+            "currency": "USD",
+            "publication_ready": False,
+        }
+        errors = []
+        self.command._validate_common("microcourses[1]", record, errors)
+        self.assertEqual(errors, [])
+
+        record["primary_catalog_category"] = "unrecognized-category"
+        record["catalog_categories"] = ["unrecognized-category"]
+        errors = []
+        self.command._validate_common("microcourses[1]", record, errors)
+        self.assertTrue(any("unknown values" in error for error in errors))
+
+    def test_workforce_development_program_only_component_rejects_standalone(self):
+        record = {
+            "course_key": "course-v1:CBA+PBORI+2027",
+            "organization": "CBA",
+            "catalog_visibility": "hidden",
+            "access_scope": "program_only",
+            "access_policy_key": "",
+            "primary_catalog_category": "workforce-development",
+            "catalog_categories": ["workforce-development"],
+            "standalone_enrollment_allowed": True,
+            "price": None,
+            "currency": "USD",
+        }
+        errors = []
+        self.command._validate_common("microcourses[1]", record, errors)
+        self.assertTrue(
+            any("must be false for program_only" in error for error in errors)
+        )
