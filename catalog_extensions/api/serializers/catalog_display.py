@@ -9,7 +9,7 @@ from catalog_extensions.services.credit_contract import credit_summary
 
 COMMON_DISPLAY_FIELDS = tuple("""
 owning_organization listing_organizations site_keys publication_ready
-content_version updated_at price currency learning_credits
+content_version updated_at price currency learning_credits catalog_category_details
 """.split())
 
 COURSE_DISPLAY_FIELDS = tuple("""
@@ -29,6 +29,22 @@ award_title standards_alignment sample_work_url enrollment_url waitlist_url
 
 class CreditDisplaySerializer(serializers.ModelSerializer):
     learning_credits = serializers.SerializerMethodField()
+    catalog_category_details = serializers.SerializerMethodField()
+
+    def get_catalog_category_details(self, obj):
+        categories = getattr(obj, "catalog_categories", None)
+        if categories is None:
+            return []
+        return [
+            {
+                "key": category.key,
+                "name": getattr(category, "name", category.key),
+                "parent_key": getattr(getattr(category, "parent", None), "key", None),
+            }
+            for category in categories.all()
+            if category.is_active
+            and getattr(getattr(category, "parent", None), "is_active", True)
+        ]
 
     def get_learning_credits(self, obj):
         return credit_summary(getattr(obj, "credit_plan", {}), self.credit_kind)
