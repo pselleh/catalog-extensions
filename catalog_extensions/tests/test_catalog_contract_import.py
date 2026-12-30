@@ -128,3 +128,31 @@ class CatalogContractImportTests(SimpleTestCase):
         self.assertTrue(
             any("must be false for program_only" in error for error in errors)
         )
+
+    def test_workforce_subcategories_validate_with_root(self):
+        children = [
+            "workplace-professionalism",
+            "professional-skills",
+            "teamwork-and-collaboration",
+            "digital-literacy",
+            "responsible-use-of-ai",
+        ]
+        for child in children:
+            with self.subTest(child=child):
+                record = {
+                    "primary_catalog_category": "workforce-development",
+                    "catalog_categories": ["workforce-development", child],
+                    "catalog_visibility": "public",
+                    "access_scope": "public",
+                    "standalone_enrollment_allowed": False,
+                }
+                errors = []
+                self.command._validate_common("microcourses[1]", record, errors)
+                self.assertEqual(errors, [])
+
+                record["primary_catalog_category"] = child
+                record["catalog_categories"] = [child]
+                errors = []
+                self.command._validate_common("microcourses[1]", record, errors)
+                self.assertTrue(any("must include workforce-development" in error for error in errors))
+                self.assertTrue(any("must be a root category" in error for error in errors))
