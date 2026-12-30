@@ -59,6 +59,7 @@ VALID_CATALOG_CATEGORIES = {
     "sector-specific-enterprise-risk-management",
     "strategic-environmental-and-threat-analysis",
     "quality-and-integrated-management-systems",
+    "workforce-development",
 }
 
 
